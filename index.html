@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rawan's 2027 Interactive Glow Up Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1F1315" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2027 Planner" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #000000;
+      --bg-surface: #1F1315;
+      --bg-elevated: #2B1A1D;
+      --accent-primary: #815558;
+      --accent-rosewood: #B6868E;
+      --accent-sandblast: #C6A5A9;
+      --text-main: #F7ECEE;
+      --text-muted: #C6A5A9;
+      --border-subtle: rgba(198, 165, 169, 0.22);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    html[data-mode="light"] {
+      --bg-canvas: #FAF4F5;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F3E7E9;
+      --accent-primary: #815558;
+      --accent-rosewood: #B6868E;
+      --accent-sandblast: #6E474A;
+      --text-main: #1F1315;
+      --text-muted: #6E474A;
+      --border-subtle: rgba(129, 85, 88, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 0.01em;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 6px;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--accent-rosewood);
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+
+    .main-area {
+      padding: 20px 24px 40px;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover { border-color: var(--accent-rosewood); }
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #FFF7F8;
+      border-color: var(--accent-rosewood);
+    }
+
+    select, input[type="text"], input[type="number"], input[type="color"], textarea {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    /* Banner */
+    .banner-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      height: 210px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #1F1315, #815558);
+    }
+
+    .banner-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.52;
+    }
+
+    #weatherCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .banner-overlay {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      color: var(--accent-sandblast);
+      margin-bottom: 10px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+
+    .item-row:last-child { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--accent-sandblast);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-rosewood));
+      transition: width 0.25s ease;
+    }
+
+    .vision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .vision-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .vision-tile img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vision-tile .caption {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      z-index: 40;
+      justify-content: space-around;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .bottom-nav { display: flex; }
+    }
+
+    @media print {
+      body {
+        background: #FFF6F8 !important;
+        color: #1F1315 !important;
+        padding-bottom: 0;
+      }
+      .sidebar, .bottom-nav, .controls-row, .no-print { display: none !important; }
+      .app-shell { display: block; }
+      .card {
+        background: #FFFFFF !important;
+        border: 1px solid #C6A5A9 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="2027 Planner Icon" />
+        <div>
+          <div class="serif" style="font-size:1.2rem;font-weight:700;">Rawan 2027</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">Love Affair &amp; Rosewood</div>
+        </div>
+      </div>
+      <div id="navList"></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 class="serif" style="font-size:2.1rem;">Good day, Rawan</h1>
+          <div style="font-size:0.86rem;color:var(--text-muted);">2027 Interactive Glow Up Planner • EGP Default</div>
+        </div>
+        <div class="controls-row no-print">
+          <select id="timeSelect" aria-label="Time of Day">
+            <option value="morning">Morning</option>
+            <option value="afternoon" selected>Afternoon</option>
+            <option value="evening">Evening</option>
+            <option value="night">Night</option>
+          </select>
+          <select id="weatherSelect" aria-label="Weather">
+            <option value="clear" selected>Clear</option>
+            <option value="rain">Rain</option>
+            <option value="cloudy">Cloudy</option>
+            <option value="storm">Storm</option>
+          </select>
+          <button class="btn" id="modeToggle">Light / Dark</button>
+          <button class="btn" id="exportJsonBtn">Export JSON</button>
+          <label class="btn" style="cursor:pointer;">
+            Import JSON <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button class="btn btn-primary" onclick="window.print()">Export A4 PDF</button>
+        </div>
+      </header>
+
+      <section class="banner-wrap">
+        <img id="bannerMedia" class="banner-media" alt="Planner Banner" src="./icons/icon-512.png" />
+        <canvas id="weatherCanvas"></canvas>
+        <div class="banner-overlay">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+            <div>
+              <span class="pill" id="envBadge">Afternoon • Clear</span>
+              <h2 class="serif" style="font-size:1.9rem;margin-top:6px;">Vision &amp; Growth 2027</h2>
+            </div>
+            <div class="controls-row no-print">
+              <input type="text" id="bannerUrlInput" placeholder="Paste photo or GIF URL..." style="width:220px;" />
+              <button class="btn" id="applyBannerUrl">Set Media</button>
+              <label class="btn" style="cursor:pointer;">
+                Upload <input type="file" id="bannerFileInput" accept="image/*,.gif" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="panelsContainer"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <script>
+    const TABS = [
+      "Dashboard", "Vision & Goals", "Calendar 2027", "Habits & Routines",
+      "Skincare", "Workout", "Calories & Macros", "Financial Planner",
+      "Uni / CE", "Vision Board", "Journal & Timer"
+    ];
+
+    const STORAGE_KEY = "rawan_2027_planner_state_v1";
+    const defaultState = {
+      activeTab: "Dashboard",
+      mode: "dark",
+      accent: "#815558",
+      timeOfDay: "afternoon",
+      weather: "clear",
+      bannerMedia: "",
+      habits: [
+        { name: "Drink water (8 glasses)", done: true },
+        { name: "Walking 90m", done: true },
+        { name: "Architecture / CE Study", done: false },
+        { name: "Skincare Routine", done: true },
+        { name: "Sleep 7-8 Hours", done: false }
+      ],
+      skincareAM: ["Cleanse", "Hydrating Toner", "Vitamin C", "Moisturizer", "Sunscreen SPF 50"],
+      skincarePM: ["Double Cleanse", "Treatment / Retinol", "Barrier Cream", "Lip Mask"],
+      bodyCare: ["Hair Oiling Tracker", "Neck Care", "Body Lotion Check", "Foot Care"],
+      workouts: [
+        { day: "Mon", plan: "Walking 90m + Pilates Core", done: true },
+        { day: "Tue", plan: "Walking 90m + Lower Body Strength", done: false },
+        { day: "Wed", plan: "Walking 90m + Full Body Tone", done: false },
+        { day: "Thu", plan: "Walking 90m + Stretch & Recovery", done: false },
+        { day: "Fri", plan: "Walking 90m + Upper Body Pilates", done: false }
+      ],
+      meals: [
+        { name: "Breakfast: Greek yogurt & chia", kcal: 380 },
+        { name: "Lunch: Grilled poultry & sweet potato", kcal: 540 },
+        { name: "Snack: Pumpkin seeds & tea", kcal: 210 }
+      ],
+      calorieTarget: 1850,
+      budgetEGP: { savings: 42000, goal: 60000, monthlyTarget: 8500 },
+      ceHours: 24,
+      ceTarget: 30,
+      visionTiles: [
+        { title: "Architecture Studio 2027", url: "./icons/icon-512.png" },
+        { title: "EGP Financial Freedom", url: "./icons/icon-512.png" },
+        { title: "Glow & 90m Walks", url: "./icons/icon-512.png" }
+      ],
+      journal: "Intentions for 2027: calm execution, consistent CE hours, and soft rosewood energy.",
+      pomodoroSeconds: 25 * 60
+    };
+
+    let state = loadState();
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-mode", state.mode);
+      document.documentElement.style.setProperty("--accent-primary", state.accent);
+      const banner = document.getElementById("bannerMedia");
+      if (state.bannerMedia) banner.src = state.bannerMedia;
+      document.getElementById("envBadge").textContent =
+        `${state.timeOfDay[0].toUpperCase() + state.timeOfDay.slice(1)} • ${state.weather[0].toUpperCase() + state.weather.slice(1)}`;
+    }
+
+    function renderNav() {
+      const navList = document.getElementById("navList");
+      const bottomNav = document.getElementById("bottomNav");
+      navList.innerHTML = "";
+      bottomNav.innerHTML = "";
+
+      TABS.forEach((tab) => {
+        const btn = document.createElement("button");
+        btn.className = "nav-btn" + (state.activeTab === tab ? " active" : "");
+        btn.textContent = tab;
+        btn.onclick = () => { state.activeTab = tab; saveState(); renderAll(); };
+        navList.appendChild(btn);
+      });
+
+      ["Dashboard", "Habits & Routines", "Calories & Macros", "Financial Planner"].forEach((tab) => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.style.padding = "6px 8px";
+        b.style.fontSize = "0.75rem";
+        b.textContent = tab.split(" ")[0];
+        b.onclick = () => { state.activeTab = tab; saveState(); renderAll(); };
+        bottomNav.appendChild(b);
+      });
+    }
+
+    function renderPanels() {
+      const totalKcal = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
+      const kcalPct = Math.min(100, Math.round((totalKcal / Math.max(1, state.calorieTarget)) * 100));
+      const cePct = Math.min(100, Math.round((state.ceHours / Math.max(1, state.ceTarget)) * 100));
+      const mins = String(Math.floor(state.pomodoroSeconds / 60)).padStart(2, "0");
+      const secs = String(state.pomodoroSeconds % 60).padStart(2, "0");
+
+      const container = document.getElementById("panelsContainer");
+      container.innerHTML = `
+        <section class="tab-panel ${state.activeTab === "Dashboard" ? "active" : ""}">
+          <div class="grid-3">
+            <div class="card">
+              <h3>Habits Snapshot</h3>
+              ${state.habits.map((h, i) => `
+                <div class="item-row">
+                  <span>${h.name}</span>
+                  <input type="checkbox" ${h.done ? "checked" : ""} onchange="toggleHabit(${i})" />
+                </div>
+              `).join("")}
+            </div>
+            <div class="card">
+              <h3>Calories &amp; Macros</h3>
+              <div class="tabular" style="font-size:1.5rem;font-weight:700;">${totalKcal} / ${state.calorieTarget} kcal</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${kcalPct}%"></div></div>
+              <p style="font-size:0.85rem;color:var(--text-muted);">${state.meals.length} meals logged today</p>
+            </div>
+            <div class="card">
+              <h3>Financial Plan (EGP)</h3>
+              <div class="tabular" style="font-size:1.5rem;font-weight:700;">${Number(state.budgetEGP.savings).toLocaleString()} EGP</div>
+              <p style="font-size:0.85rem;color:var(--text-muted);">Goal: ${Number(state.budgetEGP.goal).toLocaleString()} EGP • Monthly: ${Number(state.budgetEGP.monthlyTarget).toLocaleString()} EGP</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Uni &amp; CE Hours</h3>
+              <div class="tabular" style="font-size:1.35rem;font-weight:700;">${state.ceHours} / ${state.ceTarget} hrs</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${cePct}%"></div></div>
+            </div>
+            <div class="card">
+              <h3>Theme &amp; Accent</h3>
+              <div class="controls-row">
+                <label style="font-size:0.85rem;">Accent:</label>
+                <input type="color" id="accentPicker" value="${state.accent}" />
+                <button class="btn" onclick="resetRosewood()">Reset Rosewood</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Vision & Goals" ? "active" : ""}">
+          <div class="card">
+            <h3>2027 Vision &amp; Goals</h3>
+            <div class="item-row"><span>Career &amp; Architecture</span><span class="pill">LEED &amp; Studio</span></div>
+            <div class="item-row"><span>Health &amp; Fitness</span><span class="pill">90m Daily Walk</span></div>
+            <div class="item-row"><span>Financial Independence</span><span class="pill">EGP Savings</span></div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Calendar 2027" ? "active" : ""}">
+          <div class="card">
+            <h3>2027 Calendar &amp; Time-Blocking</h3>
+            <p style="color:var(--text-muted);font-size:0.9rem;">05:00 Wake &amp; Tea • 06:00 90m Walk • 08:30 Architecture Studio • 16:00 CE Study • 22:00 PM Skincare</p>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Habits & Routines" ? "active" : ""}">
+          <div class="card">
+            <h3>Daily Habits Tracker</h3>
+            ${state.habits.map((h, i) => `
+              <div class="item-row">
+                <span>${h.name}</span>
+                <input type="checkbox" ${h.done ? "checked" : ""} onchange="toggleHabit(${i})" />
+              </div>
+            `).join("")}
+            <div class="controls-row" style="margin-top:12px;">
+              <input type="text" id="newHabitInput" placeholder="Add new habit..." />
+              <button class="btn btn-primary" onclick="addHabit()">Add</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Skincare" ? "active" : ""}">
+          <div class="grid-3">
+            <div class="card"><h3>AM Routine</h3>${state.skincareAM.map(s => `<div class="item-row"><span>${s}</span></div>`).join("")}</div>
+            <div class="card"><h3>PM Routine</h3>${state.skincarePM.map(s => `<div class="item-row"><span>${s}</span></div>`).join("")}</div>
+            <div class="card"><h3>Full-Body Care</h3>${state.bodyCare.map(s => `<div class="item-row"><span>${s}</span></div>`).join("")}</div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Workout" ? "active" : ""}">
+          <div class="card">
+            <h3>Weekly Workout &amp; Walking Split</h3>
+            ${state.workouts.map((w, i) => `
+              <div class="item-row">
+                <span><strong>${w.day}:</strong> ${w.plan}</span>
+                <input type="checkbox" ${w.done ? "checked" : ""} onchange="toggleWorkout(${i})" />
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Calories & Macros" ? "active" : ""}">
+          <div class="card">
+            <h3>Daily Calories Log (${totalKcal} / ${state.calorieTarget} kcal)</h3>
+            ${state.meals.map((m, i) => `
+              <div class="item-row">
+                <span>${m.name}</span>
+                <span class="tabular">${m.kcal} kcal <button class="btn" style="padding:2px 7px;margin-left:6px;" onclick="removeMeal(${i})">x</button></span>
+              </div>
+            `).join("")}
+            <div class="controls-row" style="margin-top:12px;">
+              <input type="text" id="mealName" placeholder="Meal description" />
+              <input type="number" id="mealKcal" placeholder="kcal" style="width:100px;" />
+              <button class="btn btn-primary" onclick="addMeal()">Log Meal</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Financial Planner" ? "active" : ""}">
+          <div class="card">
+            <h3>Financial Planner (EGP)</h3>
+            <div class="controls-row">
+              <label>Savings: <input type="number" id="finSavings" value="${state.budgetEGP.savings}" /></label>
+              <label>Goal: <input type="number" id="finGoal" value="${state.budgetEGP.goal}" /></label>
+              <button class="btn btn-primary" onclick="saveFinance()">Update</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Uni / CE" ? "active" : ""}">
+          <div class="card">
+            <h3>CE Hours Tracker (${state.ceHours} / ${state.ceTarget})</h3>
+            <div class="progress-track"><div class="progress-fill" style="width:${cePct}%"></div></div>
+            <button class="btn btn-primary" onclick="addCeHour()">+1 CE Hour</button>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Vision Board" ? "active" : ""}">
+          <div class="card">
+            <h3>Custom Vision Board</h3>
+            <div class="controls-row">
+              <input type="text" id="visionTitle" placeholder="Card title" />
+              <input type="text" id="visionUrl" placeholder="Photo or GIF URL" />
+              <button class="btn btn-primary" onclick="addVisionTile()">Add Tile</button>
+            </div>
+            <div class="vision-grid">
+              ${state.visionTiles.map(t => `
+                <div class="vision-tile">
+                  <img src="${t.url}" alt="${t.title}" />
+                  <div class="caption">${t.title}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel ${state.activeTab === "Journal & Timer" ? "active" : ""}">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Daily Journal</h3>
+              <textarea id="journalText" rows="6" style="width:100%;">${state.journal}</textarea>
+              <button class="btn btn-primary" style="margin-top:10px;" onclick="saveJournal()">Save Entry</button>
+            </div>
+            <div class="card">
+              <h3>Pomodoro Focus Timer</h3>
+              <div class="tabular" id="timerDisplay" style="font-size:2.6rem;font-weight:700;margin:10px 0;">${mins}:${secs}</div>
+              <div class="controls-row">
+                <button class="btn btn-primary" onclick="startTimer()">Start</button>
+                <button class="btn" onclick="pauseTimer()">Pause</button>
+                <button class="btn" onclick="setTimer(25)">25m</button>
+                <button class="btn" onclick="setTimer(50)">50m</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const picker = document.getElementById("accentPicker");
+      if (picker) {
+        picker.onchange = (e) => { state.accent = e.target.value; saveState(); applyTheme(); };
+      }
+    }
+
+    function toggleHabit(i) { state.habits[i].done = !state.habits[i].done; saveState(); renderAll(); }
+    function addHabit() {
+      const inp = document.getElementById("newHabitInput");
+      if (inp && inp.value.trim()) { state.habits.push({ name: inp.value.trim(), done: false }); saveState(); renderAll(); }
+    }
+    function toggleWorkout(i) { state.workouts[i].done = !state.workouts[i].done; saveState(); renderAll(); }
+    function addMeal() {
+      const n = document.getElementById("mealName")?.value.trim();
+      const k = Number(document.getElementById("mealKcal")?.value || 0);
+      if (n && k > 0) { state.meals.push({ name: n, kcal: k }); saveState(); renderAll(); }
+    }
+    function removeMeal(i) { state.meals.splice(i, 1); saveState(); renderAll(); }
+    function saveFinance() {
+      state.budgetEGP.savings = Number(document.getElementById("finSavings").value || 0);
+      state.budgetEGP.goal = Number(document.getElementById("finGoal").value || 60000);
+      saveState(); renderAll();
+    }
+    function addCeHour() { state.ceHours += 1; saveState(); renderAll(); }
+    function addVisionTile() {
+      const title = document.getElementById("visionTitle")?.value.trim() || "2027 Vision";
+      const url = document.getElementById("visionUrl")?.value.trim() || "./icons/icon-512.png";
+      state.visionTiles.push({ title, url }); saveState(); renderAll();
+    }
+    function saveJournal() { state.journal = document.getElementById("journalText").value; saveState(); }
+    function resetRosewood() { state.accent = "#815558"; saveState(); applyTheme(); renderAll(); }
+
+    function setTimer(mins) { pauseTimer(); state.pomodoroSeconds = mins * 60; saveState(); renderAll(); }
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (state.pomodoroSeconds > 0) {
+          state.pomodoroSeconds -= 1;
+          const m = String(Math.floor(state.pomodoroSeconds / 60)).padStart(2, "0");
+          const s = String(state.pomodoroSeconds % 60).padStart(2, "0");
+          const el = document.getElementById("timerDisplay");
+          if (el) el.textContent = `${m}:${s}`;
+        } else { pauseTimer(); }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+
+    function renderAll() {
+      applyTheme();
+      renderNav();
+      renderPanels();
+    }
+
+    // Banner & topbar listeners
+    document.getElementById("timeSelect").value = state.timeOfDay;
+    document.getElementById("weatherSelect").value = state.weather;
+    document.getElementById("timeSelect").onchange = (e) => { state.timeOfDay = e.target.value; saveState(); applyTheme(); };
+    document.getElementById("weatherSelect").onchange = (e) => { state.weather = e.target.value; saveState(); applyTheme(); };
+    document.getElementById("modeToggle").onclick = () => { state.mode = state.mode === "dark" ? "light" : "dark"; saveState(); applyTheme(); };
+    document.getElementById("applyBannerUrl").onclick = () => {
+      const u = document.getElementById("bannerUrlInput").value.trim();
+      if (u) { state.bannerMedia = u; saveState(); applyTheme(); }
+    };
+    document.getElementById("bannerFileInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.bannerMedia = reader.result; saveState(); applyTheme(); };
+      reader.readAsDataURL(file);
+    };
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rawan-2027-planner-backup.json";
+      a.click();
+    };
+    document.getElementById("importJsonInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { state = { ...defaultState, ...JSON.parse(reader.result) }; saveState(); renderAll(); }
+        catch { alert("Invalid JSON backup file."); }
+      };
+      reader.readAsText(file);
+    };
+
+    // Simple reactive canvas particles
+    const canvas = document.getElementById("weatherCanvas");
+    const ctx = canvas.getContext("2d");
+    const drops = Array.from({ length: 45 }, () => ({
+      x: Math.random() * 1200,
+      y: Math.random() * 220,
+      len: 8 + Math.random() * 14,
+      speed: 2 + Math.random() * 4
+    }));
+    function drawCanvas() {
+      canvas.width = canvas.clientWidth || 1000;
+      canvas.height = canvas.clientHeight || 210;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.weather === "rain" || state.weather === "storm") {
+        ctx.strokeStyle = "rgba(247, 236, 238, 0.35)";
+        ctx.lineWidth = 1.2;
+        drops.forEach((d) => {
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 2, d.y + d.len);
+          ctx.stroke();
+          d.y += d.speed * (state.weather === "storm" ? 1.8 : 1);
+          if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
+        });
+      }
+      requestAnimationFrame(drawCanvas);
+    }
+    drawCanvas();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

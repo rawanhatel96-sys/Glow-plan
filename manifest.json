@@ -1,0 +1,25 @@
+{
+  "name": "Rawan 2027 Interactive Planner",
+  "short_name": "2027 Planner",
+  "description": "Love Affair & Rosewood 2027 Interactive Glow Up Planner PWA with habits, skincare, workout, calories, budget, CE hours, and A4 PDF export.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#1F1315",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
